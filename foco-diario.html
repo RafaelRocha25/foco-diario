@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a1a2e">
+<title>Foco Diário</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg-deep: #0f0f1a;
+  --bg-card: #1a1a2e;
+  --bg-card-alt: #1f1f35;
+  --bg-input: #252542;
+  --text-primary: #e8e4df;
+  --text-secondary: #8a8698;
+  --text-muted: #5a5670;
+  --accent: #e8a838;
+  --accent-soft: rgba(232, 168, 56, 0.15);
+  --accent-glow: rgba(232, 168, 56, 0.3);
+  --green: #4ecdc4;
+  --green-soft: rgba(78, 205, 196, 0.15);
+  --red-soft: rgba(239, 108, 108, 0.15);
+  --red: #ef6c6c;
+  --blue: #6c8fef;
+  --blue-soft: rgba(108, 143, 239, 0.15);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.3);
+  --font-body: 'DM Sans', -apple-system, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+}
+
+html { font-size: 16px; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: 100px;
+  overflow-x: hidden;
+}
+
+/* --- Header --- */
+.header {
+  position: sticky; top: 0; z-index: 100;
+  background: linear-gradient(to bottom, var(--bg-deep) 60%, transparent);
+  padding: 16px 20px 24px;
+}
+.header-top {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 12px;
+}
+.logo {
+  font-family: var(--font-display);
+  font-size: 1.4rem; font-weight: 700;
+  color: var(--accent);
+  letter-spacing: -0.5px;
+}
+.streak-badge {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.8rem; font-weight: 600;
+}
+.streak-badge svg { width: 14px; height: 14px; }
+
+.nav-row {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+}
+.nav-btn {
+  background: var(--bg-card);
+  border: 1px solid rgba(255,255,255,0.06);
+  color: var(--text-secondary);
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.nav-btn:active { transform: scale(0.92); background: var(--bg-card-alt); }
+.nav-btn svg { width: 18px; height: 18px; }
+.nav-date {
+  text-align: center; min-width: 180px;
+}
+.nav-date-main {
+  font-family: var(--font-display);
+  font-size: 1.1rem; font-weight: 500;
+  color: var(--text-primary);
+}
+.nav-date-sub {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+.today-btn {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: none;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.7rem; font-weight: 600;
+  cursor: pointer; margin-top: 4px;
+  display: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.today-btn.visible { display: inline-block; }
+.today-btn:active { transform: scale(0.95); }
+
+/* --- Phase Banner --- */
+.phase-banner {
+  margin: 0 20px 16px;
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-card-alt) 100%);
+  border: 1px solid rgba(255,255,255,0.05);
+}
+.phase-label {
+  font-size: 0.7rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 1.5px;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.phase-title {
+  font-family: var(--font-display);
+  font-size: 1rem; font-weight: 500;
+  color: var(--text-primary);
+}
+.phase-week {
+  font-size: 0.78rem; color: var(--text-secondary);
+  margin-top: 2px;
+}
+.phase-progress {
+  margin-top: 10px;
+  height: 4px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.phase-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--green));
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+
+/* --- Cards --- */
+.section { margin: 0 20px 16px; }
+.section-title {
+  font-size: 0.72rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 1.2px;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+  padding-left: 2px;
+}
+
+.task-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 10px;
+  display: flex; align-items: flex-start; gap: 14px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+  position: relative;
+  overflow: hidden;
+}
+.task-card::before {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  transition: background 0.3s;
+}
+.task-card[data-type="meditation"]::before { background: var(--accent); }
+.task-card[data-type="cognitive"]::before { background: var(--blue); }
+.task-card[data-type="physical"]::before { background: var(--green); }
+.task-card[data-type="daughter"]::before { background: #e87ecf; }
+.task-card[data-type="passive"]::before { background: var(--red); }
+.task-card[data-type="sleep"]::before { background: #9b7ee8; }
+
+.task-card.done {
+  opacity: 0.55;
+}
+.task-card.done .task-title { text-decoration: line-through; }
+
+.checkbox-wrap {
+  flex-shrink: 0;
+  width: 26px; height: 26px;
+  border-radius: 8px;
+  border: 2px solid var(--text-muted);
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.3s ease;
+  margin-top: 1px;
+}
+.task-card.done .checkbox-wrap {
+  background: var(--green);
+  border-color: var(--green);
+}
+.checkbox-wrap svg {
+  width: 14px; height: 14px;
+  stroke: var(--bg-deep);
+  opacity: 0; transition: opacity 0.2s;
+}
+.task-card.done .checkbox-wrap svg { opacity: 1; }
+
+.task-content { flex: 1; min-width: 0; }
+.task-title {
+  font-size: 0.92rem; font-weight: 500;
+  color: var(--text-primary);
+  line-height: 1.3;
+  transition: all 0.3s;
+}
+.task-detail {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-top: 4px;
+  line-height: 1.45;
+}
+.task-duration {
+  font-size: 0.7rem; font-weight: 600;
+  color: var(--text-muted);
+  background: rgba(255,255,255,0.04);
+  padding: 3px 8px;
+  border-radius: 6px;
+  margin-top: 8px;
+  display: inline-block;
+}
+.task-card[data-type="meditation"] .task-duration { color: var(--accent); background: var(--accent-soft); }
+.task-card[data-type="cognitive"] .task-duration { color: var(--blue); background: var(--blue-soft); }
+.task-card[data-type="physical"] .task-duration { color: var(--green); background: var(--green-soft); }
+
+/* --- Metrics --- */
+.metrics-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  margin-bottom: 10px;
+}
+.metric-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.metric-label {
+  font-size: 0.72rem; font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+.metric-value {
+  font-family: var(--font-display);
+  font-size: 1.6rem; font-weight: 700;
+  color: var(--text-primary);
+}
+.metric-unit {
+  font-family: var(--font-body);
+  font-size: 0.75rem; font-weight: 400;
+  color: var(--text-muted);
+  margin-left: 2px;
+}
+
+/* Scroll input */
+.scroll-input-wrap {
+  background: var(--bg-card);
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 10px;
+}
+.scroll-input-wrap label {
+  font-size: 0.78rem; font-weight: 500;
+  color: var(--text-secondary);
+  display: block; margin-bottom: 10px;
+}
+.scroll-options {
+  display: flex; gap: 8px; flex-wrap: wrap;
+}
+.scroll-opt {
+  background: var(--bg-input);
+  border: 1px solid rgba(255,255,255,0.06);
+  color: var(--text-secondary);
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem; font-weight: 500;
+  cursor: pointer; transition: all 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.scroll-opt.active {
+  background: var(--red-soft);
+  border-color: var(--red);
+  color: var(--red);
+}
+.scroll-opt:active { transform: scale(0.95); }
+
+/* Focus score */
+.focus-score-wrap {
+  background: var(--bg-card);
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.focus-score-wrap label {
+  font-size: 0.78rem; font-weight: 500;
+  color: var(--text-secondary);
+  display: block; margin-bottom: 10px;
+}
+.focus-dots {
+  display: flex; gap: 8px;
+}
+.focus-dot {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  background: var(--bg-input);
+  border: 1px solid rgba(255,255,255,0.06);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1.1rem; font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer; transition: all 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.focus-dot.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.focus-dot:active { transform: scale(0.9); }
+
+/* --- Weekly Review --- */
+.review-card {
+  background: linear-gradient(135deg, rgba(232,168,56,0.08), rgba(78,205,196,0.05));
+  border: 1px solid rgba(232,168,56,0.15);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 10px;
+}
+.review-card h3 {
+  font-family: var(--font-display);
+  font-size: 1rem; font-weight: 500;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+.review-stat {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.review-stat:last-child { border-bottom: none; }
+.review-stat-label { font-size: 0.82rem; color: var(--text-secondary); }
+.review-stat-value { font-size: 0.9rem; font-weight: 600; color: var(--text-primary); }
+
+/* --- Monthly Test --- */
+.test-card {
+  background: linear-gradient(135deg, rgba(108,143,239,0.1), rgba(155,126,232,0.08));
+  border: 1px solid rgba(108,143,239,0.2);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 10px;
+}
+.test-card h3 {
+  font-family: var(--font-display);
+  font-size: 1rem; font-weight: 500;
+  color: var(--blue);
+  margin-bottom: 8px;
+}
+.test-card p {
+  font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5;
+  margin-bottom: 12px;
+}
+.test-input-row {
+  display: flex; align-items: center; gap: 10px;
+}
+.test-input {
+  background: var(--bg-input);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  width: 80px; text-align: center;
+  outline: none;
+}
+.test-input:focus { border-color: var(--blue); }
+.test-input-label { font-size: 0.82rem; color: var(--text-secondary); }
+.test-save-btn {
+  background: var(--blue-soft);
+  border: 1px solid rgba(108,143,239,0.3);
+  color: var(--blue);
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 0.82rem; font-weight: 600;
+  cursor: pointer; margin-top: 10px;
+  -webkit-tap-highlight-color: transparent;
+}
+.test-save-btn:active { transform: scale(0.96); }
+
+/* --- Tips --- */
+.tip-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 10px;
+}
+.tip-card .tip-icon {
+  font-size: 1.2rem;
+  margin-bottom: 8px;
+}
+.tip-card p {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* --- Bottom Nav --- */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: linear-gradient(to top, var(--bg-deep) 80%, transparent);
+  padding: 12px 20px 24px;
+  display: flex; justify-content: center; gap: 8px;
+  z-index: 100;
+}
+.bottom-tab {
+  background: var(--bg-card);
+  border: 1px solid rgba(255,255,255,0.06);
+  color: var(--text-muted);
+  padding: 10px 20px;
+  border-radius: 14px;
+  font-family: var(--font-body);
+  font-size: 0.78rem; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.bottom-tab.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.bottom-tab:active { transform: scale(0.95); }
+
+/* --- Progress View --- */
+.view { display: none; }
+.view.active { display: block; }
+
+.progress-month {
+  background: var(--bg-card);
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 10px;
+}
+.progress-month h3 {
+  font-family: var(--font-display);
+  font-size: 0.95rem; font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+.progress-month .pm-sub {
+  font-size: 0.75rem; color: var(--text-secondary);
+  margin-bottom: 12px;
+}
+.progress-checklist {
+  list-style: none;
+}
+.progress-checklist li {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  padding: 6px 0;
+  display: flex; align-items: center; gap: 8px;
+}
+.progress-checklist li .pcheck {
+  width: 18px; height: 18px;
+  border-radius: 5px;
+  border: 1.5px solid var(--text-muted);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.progress-checklist li.achieved .pcheck {
+  background: var(--green);
+  border-color: var(--green);
+}
+.progress-checklist li.achieved .pcheck::after {
+  content: '✓'; font-size: 0.65rem; color: var(--bg-deep); font-weight: 700;
+}
+.progress-checklist li.achieved { color: var(--text-primary); }
+
+.reading-tests {
+  background: var(--bg-card);
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 10px;
+}
+.reading-tests h3 {
+  font-family: var(--font-display);
+  font-size: 0.95rem; font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+}
+.rt-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.rt-row:last-child { border-bottom: none; }
+.rt-label { font-size: 0.82rem; color: var(--text-secondary); }
+.rt-value {
+  font-family: var(--font-display);
+  font-size: 0.95rem; font-weight: 600;
+  color: var(--accent);
+}
+.rt-value.empty { color: var(--text-muted); font-weight: 400; font-family: var(--font-body); font-size: 0.8rem; }
+
+/* --- Avoid List --- */
+.avoid-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 10px;
+}
+.avoid-card h3 {
+  font-family: var(--font-display);
+  font-size: 0.95rem; font-weight: 500;
+  color: var(--red);
+  margin-bottom: 12px;
+}
+.avoid-item {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  line-height: 1.45;
+}
+.avoid-item:last-child { border-bottom: none; }
+.avoid-item strong { color: var(--text-primary); font-weight: 500; }
+
+/* --- Animations --- */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.task-card, .metric-card, .scroll-input-wrap, .focus-score-wrap,
+.review-card, .test-card, .tip-card, .phase-banner {
+  animation: fadeIn 0.4s ease backwards;
+}
+.task-card:nth-child(1) { animation-delay: 0.05s; }
+.task-card:nth-child(2) { animation-delay: 0.1s; }
+.task-card:nth-child(3) { animation-delay: 0.15s; }
+.task-card:nth-child(4) { animation-delay: 0.2s; }
+.task-card:nth-child(5) { animation-delay: 0.25s; }
+.task-card:nth-child(6) { animation-delay: 0.3s; }
+
+/* --- Minimum card --- */
+.minimum-toggle {
+  background: none;
+  border: 1px dashed rgba(255,255,255,0.1);
+  color: var(--text-muted);
+  padding: 12px;
+  border-radius: var(--radius);
+  width: 100%;
+  font-family: var(--font-body);
+  font-size: 0.78rem; font-weight: 500;
+  cursor: pointer; text-align: center;
+  margin-bottom: 10px;
+  -webkit-tap-highlight-color: transparent;
+}
+.minimum-toggle:active { border-color: var(--accent); color: var(--accent); }
+.minimum-content {
+  display: none;
+  background: var(--bg-card);
+  border: 1px solid rgba(232,168,56,0.1);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 10px;
+}
+.minimum-content.open { display: block; }
+.minimum-content h4 {
+  font-size: 0.82rem; font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.minimum-content p {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 4px;
+}
+
+/* --- Empty/future state --- */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+}
+.empty-state p {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.empty-state .big-emoji { font-size: 3rem; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="logo">Foco Diário</div>
+    <div class="streak-badge" id="streakBadge">
+      <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2c-5.33 4.55-8 8.48-8 11.8 0 4.98 3.8 8.2 8 8.2s8-3.22 8-8.2c0-3.32-2.67-7.25-8-11.8zm0 18c-3.35 0-6-2.57-6-6.2 0-2.34 1.95-5.44 6-9.14 4.05 3.7 6 6.79 6 9.14 0 3.63-2.65 6.2-6 6.2z"/><path d="M12 5.5c-3.49 3.32-5 5.96-5 8.3 0 3.04 2.19 5.2 5 5.2s5-2.16 5-5.2c0-2.34-1.51-4.98-5-8.3z" opacity="0.5"/></svg>
+      <span id="streakCount">0</span> dias
+    </div>
+  </div>
+  <div class="nav-row">
+    <button class="nav-btn" id="prevDay" aria-label="Dia anterior">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div class="nav-date">
+      <div class="nav-date-main" id="navDateMain"></div>
+      <div class="nav-date-sub" id="navDateSub"></div>
+      <button class="today-btn" id="todayBtn">HOJE</button>
+    </div>
+    <button class="nav-btn" id="nextDay" aria-label="Próximo dia">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+  </div>
+</div>
+
+<div id="dailyView" class="view active"></div>
+
+<div id="progressView" class="view">
+  <div class="section" id="progressContent"></div>
+</div>
+
+<div id="avoidView" class="view">
+  <div class="section" id="avoidContent"></div>
+</div>
+
+<div class="bottom-nav">
+  <button class="bottom-tab active" data-view="daily">Hoje</button>
+  <button class="bottom-tab" data-view="progress">Progresso</button>
+  <button class="bottom-tab" data-view="avoid">Evitar</button>
+</div>
+
+<script>
+// ========== CONFIG ==========
+const START_DATE = new Date(2026, 2, 29); // Mar 29, 2026
+const END_DATE = new Date(2026, 8, 27);   // Sep 27, 2026
+
+const PHASES = [
+  { name: 'Fundação', weeks: [1,4], meditation: 5, cognitive: 10, physTarget: '2x/sem', scrollTarget: '1h30' },
+  { name: 'Construção', weeks: [5,10], meditation: 8, cognitive: 15, physTarget: '3x/sem', scrollTarget: '1h' },
+  { name: 'Aprofundamento', weeks: [11,18], meditation: 13, cognitive: 20, physTarget: '3-4x/sem', scrollTarget: '45min' },
+  { name: 'Consolidação', weeks: [19,26], meditation: 13, cognitive: 20, physTarget: '3-4x/sem', scrollTarget: '45min' },
+];
+
+const WEEKDAYS_PT = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const MONTHS_PT = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+
+const COGNITIVE_ACTIVITIES = {
+  1: {
+    logic: ['1 Wordle + 1 Sudoku fácil', '1 problema de lógica simples ("quem mora em qual casa?")'],
+    reading: ['3–4 páginas de um livro que exija atenção', 'Artigo curto de revista séria'],
+    writing: ['Jogo de memória (app ou físico)', 'Desafio de raciocínio rápido no celular'],
+  },
+  2: {
+    logic: ['Sudoku médio ou Nonogram', '1 partida de xadrez rápida (10 min) no Lichess'],
+    reading: ['5–8 páginas de texto técnico ou ensaio', 'Artigo denso com releitura do parágrafo se distrair'],
+    writing: ['Escrever 1 parágrafo de análise sobre algo que leu/assistiu', 'Desafio de lógica nível intermediário'],
+  },
+  3: {
+    logic: ['Sudoku difícil ou 2 Nonograms', 'Xadrez com análise pós-jogo (5 min jogando + 5 min revisando)', 'Problema de raciocínio lateral'],
+    reading: ['6–10 páginas com anotação de 3 linhas', 'Artigo acadêmico com leitura ativa'],
+    writing: ['2–3 parágrafos de escrita analítica com contra-argumento', 'Sessão de desafio lógico com Claude'],
+  },
+  4: {
+    logic: ['Qualquer combinação das fases anteriores', 'Torneio rápido de xadrez online'],
+    reading: ['Capítulo completo de livro denso', 'Artigo acadêmico da sua área'],
+    writing: ['Mini-ensaio sobre tema do MBA', 'Análise estruturada de um caso real do trabalho'],
+  },
+};
+
+const TIPS_POOL = [
+  'Cada vez que sua mente divaga na meditação e você a traz de volta, é uma "repetição" — como uma flexão para o cérebro. Não é falha, é o exercício.',
+  'Os primeiros 15 minutos do dia definem o tom atencional. Evite o celular logo ao acordar.',
+  'Descanso real entre tarefas: olhe pela janela, feche os olhos 2 min. Scroll no celular NÃO é descanso.',
+  'Foco visual precede foco mental. Olhar para um ponto fixo por 60 segundos antes de trabalhar ativa os circuitos de atenção.',
+  'A meia-vida da cafeína é 5-6 horas. Café às 15h ainda está ativo às 21h.',
+  'Multitarefa é um mito cognitivo. Cada troca de contexto custa ~23 min para recuperar foco profundo.',
+  'Conteúdo ultra-curto (Reels, Shorts) treina seu cérebro a esperar recompensa a cada poucos segundos.',
+  'Não busque perfeição, busque consistência. Fazer o mínimo todo dia é infinitamente melhor que fazer o ideal 2x na semana.',
+  'Seu exercício físico não é só pro corpo — cada sessão aeróbica eleva BDNF, a proteína que fortalece circuitos de atenção e memória.',
+  'Se hoje foi um dia ruim, 3 min de respiração focada + sem scroll antes de dormir já conta. Não quebre a sequência.',
+  'Ler e reler o mesmo parágrafo porque se distraiu NÃO é perda de tempo. É literalmente o exercício funcionando.',
+  'A qualidade do sono é mais importante que a quantidade. Sem telas estimulantes 1h antes de dormir faz diferença real.',
+  'Mover apps de redes sociais para uma pasta escondida reduz o uso por impulso em até 40%.',
+  'Jogar xadrez, resolver Sudoku ou fazer um puzzle não são "perda de tempo" — são treino direto dos circuitos de concentração.',
+];
+
+// ========== STATE ==========
+let currentDate = new Date();
+let currentView = 'daily';
+setToStartOfDay(currentDate);
+
+function setToStartOfDay(d) { d.setHours(0,0,0,0); return d; }
+function dateKey(d) { return d.toISOString().slice(0,10); }
+function cloneDate(d) { return new Date(d.getTime()); }
+
+function loadData() {
+  try { return JSON.parse(localStorage.getItem('focoData') || '{}'); } catch { return {}; }
+}
+function saveData(data) {
+  localStorage.setItem('focoData', JSON.stringify(data));
+}
+function getDayData(d) {
+  const data = loadData();
+  return data[dateKey(d)] || {};
+}
+function setDayData(d, dayData) {
+  const data = loadData();
+  data[dateKey(d)] = dayData;
+  saveData(data);
+}
+
+// ========== DATE MATH ==========
+function daysBetween(a, b) {
+  return Math.floor((b - a) / 86400000);
+}
+function getWeekNumber(d) {
+  const diff = daysBetween(START_DATE, d);
+  if (diff < 0) return 0;
+  return Math.floor(diff / 7) + 1;
+}
+function getPhase(d) {
+  const week = getWeekNumber(d);
+  for (let i = 0; i < PHASES.length; i++) {
+    if (week >= PHASES[i].weeks[0] && week <= PHASES[i].weeks[1]) return { ...PHASES[i], index: i+1 };
+  }
+  return null;
+}
+function getPhaseProgress(d) {
+  const phase = getPhase(d);
+  if (!phase) return 0;
+  const week = getWeekNumber(d);
+  const phaseWeeks = phase.weeks[1] - phase.weeks[0] + 1;
+  const weekInPhase = week - phase.weeks[0] + 1;
+  return Math.min(1, weekInPhase / phaseWeeks);
+}
+function isInRange(d) {
+  return d >= START_DATE && d <= END_DATE;
+}
+function getDayType(d) {
+  const dow = d.getDay();
+  if (dow === 0) return 'sunday';
+  if (dow === 6) return 'saturday';
+  if (dow === 2 || dow === 4) return 'mba';
+  return 'regular';
+}
+function isToday(d) {
+  const today = setToStartOfDay(new Date());
+  return dateKey(d) === dateKey(today);
+}
+function isFuture(d) {
+  const today = setToStartOfDay(new Date());
+  return d > today;
+}
+function isSunday(d) { return d.getDay() === 0; }
+function isMonthEnd(d) {
+  // Check if this is roughly month boundaries for reading test
+  const week = getWeekNumber(d);
+  return [4,8,13,18,22,26].includes(week) && d.getDay() === 0;
+}
+
+// ========== STREAK ==========
+function calcStreak() {
+  const data = loadData();
+  const today = setToStartOfDay(new Date());
+  let streak = 0;
+  let d = cloneDate(today);
+
+  // If today has tasks done, count it
+  const todayData = data[dateKey(d)];
+  if (todayData && todayData.tasks) {
+    const doneCount = Object.values(todayData.tasks).filter(Boolean).length;
+    if (doneCount > 0) streak = 1;
+    else {
+      // Check yesterday
+      d.setDate(d.getDate() - 1);
+    }
+  } else {
+    d.setDate(d.getDate() - 1);
+  }
+
+  // Walk backwards
+  while (true) {
+    if (!isInRange(d)) break;
+    const dd = data[dateKey(d)];
+    if (dd && dd.tasks) {
+      const doneCount = Object.values(dd.tasks).filter(Boolean).length;
+      if (doneCount > 0) {
+        streak++;
+        d.setDate(d.getDate() - 1);
+      } else break;
+    } else break;
+    if (streak > 200) break;
+  }
+  return streak;
+}
+
+// ========== TASKS FOR DAY ==========
+function getTasksForDay(d) {
+  const phase = getPhase(d);
+  if (!phase) return [];
+  const dayType = getDayType(d);
+  const phaseIdx = phase.index;
+  const medMin = phase.meditation;
+  const cogMin = phase.cognitive;
+  const tasks = [];
+
+  // Pick a cognitive activity suggestion
+  const activities = COGNITIVE_ACTIVITIES[phaseIdx];
+  const dayOfYear = daysBetween(new Date(2026,0,1), d);
+  const categories = ['logic', 'reading', 'writing'];
+  const catIdx = dayOfYear % 3;
+  const cat = categories[catIdx];
+  const catItems = activities[cat];
+  const suggestion = catItems[dayOfYear % catItems.length];
+  const catLabels = { logic: 'Lógica', reading: 'Leitura densa', writing: 'Escrita/análise' };
+
+  if (dayType === 'regular') {
+    tasks.push({ id: 'med', type: 'meditation', title: 'Meditação focada', detail: 'Olhos fechados, foco na respiração e no ponto atrás da testa. A cada divagação, reconduza.', duration: `${medMin} min` });
+    tasks.push({ id: 'cog', type: 'cognitive', title: `Exercício cognitivo — ${catLabels[cat]}`, detail: `Sugestão: ${suggestion}`, duration: `${cogMin} min` });
+    tasks.push({ id: 'daughter', type: 'daughter', title: 'Tempo de qualidade com a filha', detail: 'Sem celular. Jogos, leitura juntos, conversa ativa.', duration: '1 hora' });
+    tasks.push({ id: 'night', type: 'sleep', title: 'Modo noturno', detail: 'Celular no Não Perturbe. Sem scroll. Preparar para dormir às 23h.', duration: '22h →' });
+  } else if (dayType === 'mba') {
+    tasks.push({ id: 'med', type: 'meditation', title: 'Meditação focada', detail: 'Olhos fechados, foco na respiração. Prática matinal.', duration: `${medMin} min` });
+    tasks.push({ id: 'daughter', type: 'daughter', title: 'Tempo com a filha (pré-MBA)', detail: 'Mais curto, mas presente. Sem celular.', duration: '45 min' });
+    tasks.push({ id: 'cog', type: 'cognitive', title: `Exercício cognitivo leve (pós-MBA)`, detail: `Após 22h: ${phaseIdx <= 2 ? 'Wordle ou 2 páginas de leitura' : suggestion}. Algo leve pra desacelerar.`, duration: '10 min' });
+    tasks.push({ id: 'night', type: 'sleep', title: 'Descompressão pós-MBA', detail: 'Rotina de 10-15 min: leitura leve, alongamento ou meditação curta para transição.', duration: '22h →' });
+  } else if (dayType === 'saturday') {
+    tasks.push({ id: 'med', type: 'meditation', title: 'Meditação focada', detail: 'Mesma prática, sem pressa no fim de semana.', duration: `${medMin} min` });
+    tasks.push({ id: 'phys', type: 'physical', title: 'Atividade física', detail: phaseIdx >= 2 ? 'Treino aeróbico 30+ min. Priorize elevar a frequência cardíaca.' : 'Treino regular. Se possível, adicione como sessão extra da semana.', duration: '40–60 min' });
+    tasks.push({ id: 'cog', type: 'cognitive', title: `Exercício cognitivo — ${catLabels[cat]}`, detail: `Sugestão: ${suggestion}`, duration: `${Math.min(cogMin, 20)} min` });
+    tasks.push({ id: 'night', type: 'sleep', title: 'Modo noturno', detail: 'Manter horário de dormir consistente (±1h vs. semana).', duration: '23h–0h' });
+  } else if (dayType === 'sunday') {
+    tasks.push({ id: 'med', type: 'meditation', title: 'Meditação focada', detail: 'Mesma prática. Dia de avaliação semanal.', duration: `${medMin} min` });
+    tasks.push({ id: 'cog', type: 'cognitive', title: `Exercício cognitivo — ${catLabels[cat]}`, detail: `Sugestão: ${suggestion}`, duration: `${Math.min(cogMin, 20)} min` });
+    if (phaseIdx >= 2) {
+      tasks.push({ id: 'phys', type: 'physical', title: 'Atividade física leve (opcional)', detail: 'HIIT caseiro de 15 min ou caminhada. Dia de descanso ativo.', duration: '15 min' });
+    }
+    tasks.push({ id: 'night', type: 'sleep', title: 'Modo noturno', detail: 'Preparar a semana. Dormir no horário.', duration: '23h' });
+  }
+
+  // Physical activity reminder on regular days for phases 2+
+  if (dayType === 'regular' && phaseIdx >= 2) {
+    const dow = d.getDay();
+    if (dow === 1 || dow === 3) { // Mon or Wed
+      tasks.splice(1, 0, { id: 'phys', type: 'physical', title: 'Treino matinal', detail: phaseIdx >= 3 ? 'Aeróbico 30+ min ideal. Mínimo: 15 min HIIT em casa.' : 'Manter treino regular. Priorize ir.', duration: '30–45 min' });
+    }
+  }
+
+  return tasks;
+}
+
+function getMinimumForDay(d) {
+  const phase = getPhase(d);
+  if (!phase) return '';
+  const phaseIdx = phase.index;
+  if (phaseIdx === 1) return '• 3 min de respiração focada\n• Sem scroll 1h antes de dormir\n• Pronto. Conta.';
+  if (phaseIdx === 2) return '• 5 min de meditação\n• 1 exercício cognitivo qualquer (mesmo um Wordle)\n• Sem scroll 1h antes de dormir\n• Algum movimento (10 min caminhada)';
+  if (phaseIdx === 3) return '• 8 min de meditação\n• 10 min de exercício cognitivo\n• Atividade física 2x esta semana\n• Scroll máximo 1h30';
+  return '• 8 min de meditação\n• 10 min de exercício cognitivo\n• Atividade física 2x esta semana\n• Scroll máximo 1h';
+}
+
+// ========== RENDER ==========
+function render() {
+  renderHeader();
+  if (currentView === 'daily') renderDaily();
+  else if (currentView === 'progress') renderProgress();
+  else if (currentView === 'avoid') renderAvoid();
+}
+
+function renderHeader() {
+  const d = currentDate;
+  const dow = WEEKDAYS_PT[d.getDay()];
+  const day = d.getDate();
+  const month = MONTHS_PT[d.getMonth()];
+  document.getElementById('navDateMain').textContent = `${dow}, ${day} de ${month}`;
+
+  const phase = getPhase(d);
+  const week = getWeekNumber(d);
+  if (phase && isInRange(d)) {
+    document.getElementById('navDateSub').textContent = `Semana ${week} · Fase ${phase.index}`;
+  } else if (d < START_DATE) {
+    document.getElementById('navDateSub').textContent = 'Antes do início do plano';
+  } else {
+    document.getElementById('navDateSub').textContent = 'Plano finalizado';
+  }
+
+  const todayBtn = document.getElementById('todayBtn');
+  todayBtn.classList.toggle('visible', !isToday(d));
+
+  const streak = calcStreak();
+  document.getElementById('streakCount').textContent = streak;
+  document.getElementById('streakBadge').style.display = streak > 0 ? 'flex' : 'none';
+}
+
+function renderDaily() {
+  const container = document.getElementById('dailyView');
+  const d = currentDate;
+  let html = '';
+
+  if (!isInRange(d)) {
+    if (d < START_DATE) {
+      html = `<div class="empty-state"><div class="big-emoji">🧘</div><p>O plano começa em 29 de março de 2026.<br>Descanse e prepare-se.</p></div>`;
+    } else {
+      html = `<div class="empty-state"><div class="big-emoji">🎉</div><p>Plano de 6 meses concluído!<br>Confira seu progresso na aba Progresso.</p></div>`;
+    }
+    container.innerHTML = html;
+    return;
+  }
+
+  if (isFuture(d)) {
+    const phase = getPhase(d);
+    const tasks = getTasksForDay(d);
+    html += renderPhaseBanner(d);
+    html += `<div class="section"><div class="section-title">Programado para este dia</div>`;
+    for (const t of tasks) {
+      html += `<div class="task-card" data-type="${t.type}" style="opacity:0.5;pointer-events:none">
+        <div class="checkbox-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="task-content">
+          <div class="task-title">${t.title}</div>
+          <div class="task-detail">${t.detail}</div>
+          <span class="task-duration">${t.duration}</span>
+        </div>
+      </div>`;
+    }
+    html += `<div class="tip-card" style="opacity:0.6"><p style="text-align:center;color:var(--text-muted)">Este dia ainda não chegou. As atividades estarão disponíveis no dia.</p></div>`;
+    html += `</div>`;
+    container.innerHTML = html;
+    return;
+  }
+
+  const dayData = getDayData(d);
+  const tasks = getTasksForDay(d);
+  const phase = getPhase(d);
+
+  // Phase banner
+  html += renderPhaseBanner(d);
+
+  // Tasks
+  html += `<div class="section"><div class="section-title">Atividades do dia</div>`;
+  for (const t of tasks) {
+    const done = dayData.tasks && dayData.tasks[t.id];
+    html += `<div class="task-card ${done ? 'done' : ''}" data-type="${t.type}" data-task-id="${t.id}" onclick="toggleTask('${t.id}')">
+      <div class="checkbox-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <div class="task-content">
+        <div class="task-title">${t.title}</div>
+        <div class="task-detail">${t.detail}</div>
+        <span class="task-duration">${t.duration}</span>
+      </div>
+    </div>`;
+  }
+  html += `</div>`;
+
+  // Minimum toggle
+  const minimum = getMinimumForDay(d);
+  html += `<div class="section">
+    <button class="minimum-toggle" onclick="toggleMinimum()">⬇️ Dia difícil? Veja o mínimo absoluto</button>
+    <div class="minimum-content" id="minimumContent">
+      <h4>Mínimo absoluto — Fase ${phase.index}</h4>
+      ${minimum.split('\n').map(l => `<p>${l}</p>`).join('')}
+    </div>
+  </div>`;
+
+  // Metrics
+  html += `<div class="section"><div class="section-title">Registro do dia</div>`;
+  html += `<div class="scroll-input-wrap">
+    <label>📱 Tempo estimado de scroll hoje</label>
+    <div class="scroll-options">
+      ${['< 30min', '30min–1h', '1h–1h30', '1h30–2h', '2h–3h', '3h+'].map(opt =>
+        `<div class="scroll-opt ${dayData.scroll === opt ? 'active' : ''}" onclick="setScroll('${opt}')">${opt}</div>`
+      ).join('')}
+    </div>
+  </div>`;
+
+  html += `<div class="focus-score-wrap">
+    <label>🎯 Nota de foco do dia (1 = péssimo, 5 = excelente)</label>
+    <div class="focus-dots">
+      ${[1,2,3,4,5].map(n =>
+        `<div class="focus-dot ${dayData.focus === n ? 'active' : ''}" onclick="setFocus(${n})">${n}</div>`
+      ).join('')}
+    </div>
+  </div>`;
+  html += `</div>`;
+
+  // Weekly review on Sundays
+  if (isSunday(d)) {
+    html += renderWeeklyReview(d);
+  }
+
+  // Monthly test reminder
+  if (isMonthEnd(d)) {
+    html += renderMonthlyTest(d);
+  }
+
+  // Daily tip
+  const tipIdx = daysBetween(START_DATE, d) % TIPS_POOL.length;
+  html += `<div class="section">
+    <div class="tip-card">
+      <div class="tip-icon">💡</div>
+      <p>${TIPS_POOL[tipIdx]}</p>
+    </div>
+  </div>`;
+
+  container.innerHTML = html;
+}
+
+function renderPhaseBanner(d) {
+  const phase = getPhase(d);
+  const week = getWeekNumber(d);
+  const progress = getPhaseProgress(d);
+  const weekInPhase = week - phase.weeks[0] + 1;
+  const totalPhaseWeeks = phase.weeks[1] - phase.weeks[0] + 1;
+  return `<div class="phase-banner">
+    <div class="phase-label">Fase ${phase.index} de 4</div>
+    <div class="phase-title">${phase.name}</div>
+    <div class="phase-week">Semana ${weekInPhase} de ${totalPhaseWeeks} · Meditação ${phase.meditation}min · Cognitivo ${phase.cognitive}min</div>
+    <div class="phase-progress"><div class="phase-progress-fill" style="width:${progress*100}%"></div></div>
+  </div>`;
+}
+
+function renderWeeklyReview(d) {
+  const week = getWeekNumber(d);
+  const data = loadData();
+  // Gather week stats
+  let totalDays = 0, daysWithTasks = 0, totalFocus = 0, focusDays = 0;
+  let scrollBetter = 0;
+  for (let i = 6; i >= 0; i--) {
+    const wd = cloneDate(d);
+    wd.setDate(wd.getDate() - i);
+    if (!isInRange(wd)) continue;
+    totalDays++;
+    const dd = data[dateKey(wd)] || {};
+    if (dd.tasks) {
+      const done = Object.values(dd.tasks).filter(Boolean).length;
+      if (done > 0) daysWithTasks++;
+    }
+    if (dd.focus) { totalFocus += dd.focus; focusDays++; }
+  }
+  const avgFocus = focusDays > 0 ? (totalFocus / focusDays).toFixed(1) : '—';
+
+  return `<div class="section">
+    <div class="review-card">
+      <h3>📊 Avaliação Semanal — Semana ${week}</h3>
+      <div class="review-stat"><span class="review-stat-label">Dias com atividades completadas</span><span class="review-stat-value">${daysWithTasks}/${totalDays}</span></div>
+      <div class="review-stat"><span class="review-stat-label">Nota média de foco</span><span class="review-stat-value">${avgFocus}</span></div>
+      <div class="review-stat"><span class="review-stat-label">Streak atual</span><span class="review-stat-value">${calcStreak()} dias</span></div>
+    </div>
+  </div>`;
+}
+
+function renderMonthlyTest(d) {
+  const week = getWeekNumber(d);
+  const monthNum = Math.ceil(week / 4);
+  const data = loadData();
+  const testKey = `test_month_${monthNum}`;
+  const testValue = data[testKey] || '';
+
+  return `<div class="section">
+    <div class="test-card">
+      <h3>📖 Teste de Leitura — Mês ${monthNum}</h3>
+      <p>Escolha um texto denso que nunca leu. Leia com atenção máxima e marque o tempo até a primeira divagação (pensou em outra coisa por 3+ segundos).</p>
+      <div class="test-input-row">
+        <input type="number" class="test-input" id="testInput" placeholder="—" value="${testValue}" min="0" max="120">
+        <span class="test-input-label">minutos</span>
+      </div>
+      <button class="test-save-btn" onclick="saveTest(${monthNum})">Salvar resultado</button>
+    </div>
+  </div>`;
+}
+
+function renderProgress() {
+  const container = document.getElementById('progressContent');
+  let html = '';
+
+  html += `<div class="section-title" style="margin-top:8px">Testes de leitura cronometrada</div>`;
+  html += `<div class="reading-tests"><h3>Tempo até primeira divagação</h3>`;
+  const data = loadData();
+  for (let m = 0; m <= 6; m++) {
+    const label = m === 0 ? 'Baseline (hoje)' : `Mês ${m}`;
+    const val = data[`test_month_${m}`];
+    html += `<div class="rt-row">
+      <span class="rt-label">${label}</span>
+      <span class="rt-value ${val ? '' : 'empty'}">${val ? val + ' min' : 'pendente'}</span>
+    </div>`;
+  }
+  html += `</div>`;
+
+  // Milestones per month
+  const milestones = [
+    { month: 1, title: 'Mês 1 — Fim da Fase 1', items: [
+      'Consigo meditar 5 min na maioria dos dias',
+      'Scroll reduzido para ~1h30/dia',
+      'Hábito de registrar diariamente',
+      'Nota média de foco ≥ 2.5',
+    ]},
+    { month: 2, title: 'Mês 2 — Meio da Fase 2', items: [
+      'Meditando 8 min de forma consistente',
+      'Consigo ler 5+ páginas sem distração',
+      'Treinando 3x/semana',
+      'Nota média de foco ≥ 3.0',
+    ]},
+    { month: 3, title: 'Mês 3 — Fim da Fase 2', items: [
+      'Scroll abaixo de 1h/dia na maioria dos dias',
+      'Exercícios cognitivos se tornaram automáticos',
+      'Diferença perceptível no trabalho e MBA',
+    ]},
+    { month: 4, title: 'Mês 4 — Meio da Fase 3', items: [
+      'Meditação 13 min é parte natural da manhã',
+      'Leitura densa sustentada por 20+ min',
+      'Nota média de foco ≥ 3.5',
+    ]},
+    { month: 5, title: 'Mês 5', items: [
+      'Produzindo textos analíticos estruturados',
+      'Scroll é decisão consciente, não reflexo',
+      'Exercício 3–4x/semana estável',
+    ]},
+    { month: 6, title: 'Mês 6 — Consolidação', items: [
+      'Rotina sustentável sem esforço de vontade',
+      'Nota média de foco ≥ 4.0',
+      'Lê capítulo inteiro sem distração significativa',
+    ]},
+  ];
+
+  html += `<div class="section-title" style="margin-top:20px">Marcos mensais</div>`;
+  for (const ms of milestones) {
+    html += `<div class="progress-month"><h3>${ms.title}</h3>`;
+    html += `<ul class="progress-checklist">`;
+    for (const item of ms.items) {
+      html += `<li><span class="pcheck"></span>${item}</li>`;
+    }
+    html += `</ul></div>`;
+  }
+
+  // Overall stats
+  const allData = loadData();
+  let totalDays = 0, activeDays = 0, totalFocus = 0, focusDays = 0;
+  const today = setToStartOfDay(new Date());
+  const d = cloneDate(START_DATE);
+  while (d <= today && d <= END_DATE) {
+    totalDays++;
+    const dd = allData[dateKey(d)] || {};
+    if (dd.tasks && Object.values(dd.tasks).filter(Boolean).length > 0) activeDays++;
+    if (dd.focus) { totalFocus += dd.focus; focusDays++; }
+    d.setDate(d.getDate() + 1);
+  }
+  const avgFocus = focusDays > 0 ? (totalFocus / focusDays).toFixed(1) : '—';
+  const adherence = totalDays > 0 ? Math.round(activeDays/totalDays*100) : 0;
+
+  html += `<div class="section-title" style="margin-top:20px">Estatísticas gerais</div>`;
+  html += `<div class="metrics-grid">
+    <div class="metric-card"><div class="metric-label">Dias ativos</div><div class="metric-value">${activeDays}<span class="metric-unit">/ ${totalDays}</span></div></div>
+    <div class="metric-card"><div class="metric-label">Aderência</div><div class="metric-value">${adherence}<span class="metric-unit">%</span></div></div>
+    <div class="metric-card"><div class="metric-label">Foco médio</div><div class="metric-value">${avgFocus}<span class="metric-unit">/ 5</span></div></div>
+    <div class="metric-card"><div class="metric-label">Streak máximo</div><div class="metric-value">${calcStreak()}<span class="metric-unit">dias</span></div></div>
+  </div>`;
+
+  container.innerHTML = html;
+}
+
+function renderAvoid() {
+  const container = document.getElementById('avoidContent');
+  const phase = getPhase(currentDate) || PHASES[0];
+
+  let html = `<div class="section-title" style="margin-top:8px">Eliminar gradualmente</div>`;
+  html += `<div class="avoid-card"><h3>🔴 Hábitos a evitar</h3>
+    <div class="avoid-item"><strong>Scroll passivo sem propósito.</strong> Rolar feed sem objetivo é o principal sabotador da concentração.</div>
+    <div class="avoid-item"><strong>Celular como primeira ação ao acordar.</strong> Os primeiros 15 min do dia definem seu tom atencional.</div>
+    <div class="avoid-item"><strong>Multitarefa durante foco.</strong> TV + celular, estudo + WhatsApp. Cada troca custa ~23 min pra recuperar foco profundo.</div>
+    <div class="avoid-item"><strong>Conteúdo ultra-curto (< 60s).</strong> TikTok, Reels, Shorts. Treina seu cérebro a esperar recompensa instantânea.</div>
+  </div>`;
+
+  html += `<div class="section-title" style="margin-top:16px">Reduzir com consciência</div>`;
+  html += `<div class="avoid-card"><h3>🟡 Atenção redobrada</h3>
+    <div class="avoid-item"><strong>Notificações push.</strong> Cada notificação fragmenta sua atenção. Manter só o essencial.</div>
+    <div class="avoid-item"><strong>Cafeína após 14h.</strong> Meia-vida de 5–6h. Café às 15h ainda ativo às 21h.</div>
+    <div class="avoid-item"><strong>Celular como "descanso".</strong> Scroll não é descanso. Descanso real: olhar pela janela, fechar os olhos, caminhar.</div>
+  </div>`;
+
+  html += `<div class="section-title" style="margin-top:16px">Metas de redução de scroll</div>`;
+  html += `<div class="avoid-card"><h3>📱 Progressão por fase</h3>
+    <div class="avoid-item">Fase 1 (sem 1–4): de 2–3h → <strong>meta 1h30/dia</strong></div>
+    <div class="avoid-item">Fase 2 (sem 5–10): <strong>meta 1h/dia</strong></div>
+    <div class="avoid-item">Fase 3 (sem 11–18): <strong>meta 45min/dia</strong></div>
+    <div class="avoid-item">Fase 4 (sem 19–26): <strong>meta 45min/dia</strong></div>
+  </div>`;
+
+  html += `<div class="section-title" style="margin-top:16px">Substituições positivas</div>`;
+  html += `<div class="avoid-card"><h3>🟢 Em vez de pegar o celular...</h3>
+    <div class="avoid-item">→ Olhe pela janela por 1 minuto (descansa a visão e recarrega atenção)</div>
+    <div class="avoid-item">→ Feche os olhos e faça 5 respirações profundas</div>
+    <div class="avoid-item">→ Levante e caminhe por 2 minutos</div>
+    <div class="avoid-item">→ Tome um copo d'água</div>
+    <div class="avoid-item">→ Converse com alguém presencialmente</div>
+  </div>`;
+
+  container.innerHTML = html;
+}
+
+// ========== INTERACTIONS ==========
+function toggleTask(taskId) {
+  const d = currentDate;
+  if (isFuture(d) || !isInRange(d)) return;
+  const dayData = getDayData(d);
+  if (!dayData.tasks) dayData.tasks = {};
+  dayData.tasks[taskId] = !dayData.tasks[taskId];
+  setDayData(d, dayData);
+  render();
+}
+
+function setScroll(val) {
+  const d = currentDate;
+  if (isFuture(d) || !isInRange(d)) return;
+  const dayData = getDayData(d);
+  dayData.scroll = dayData.scroll === val ? null : val;
+  setDayData(d, dayData);
+  render();
+}
+
+function setFocus(val) {
+  const d = currentDate;
+  if (isFuture(d) || !isInRange(d)) return;
+  const dayData = getDayData(d);
+  dayData.focus = dayData.focus === val ? null : val;
+  setDayData(d, dayData);
+  render();
+}
+
+function saveTest(monthNum) {
+  const input = document.getElementById('testInput');
+  const val = parseInt(input.value);
+  if (isNaN(val) || val < 0) return;
+  const data = loadData();
+  data[`test_month_${monthNum}`] = val;
+  saveData(data);
+  input.style.borderColor = 'var(--green)';
+  setTimeout(() => { input.style.borderColor = ''; }, 1000);
+}
+
+function toggleMinimum() {
+  const el = document.getElementById('minimumContent');
+  el.classList.toggle('open');
+}
+
+// Navigation
+document.getElementById('prevDay').addEventListener('click', () => {
+  currentDate.setDate(currentDate.getDate() - 1);
+  render();
+});
+document.getElementById('nextDay').addEventListener('click', () => {
+  currentDate.setDate(currentDate.getDate() + 1);
+  render();
+});
+document.getElementById('todayBtn').addEventListener('click', () => {
+  currentDate = setToStartOfDay(new Date());
+  render();
+});
+
+// Bottom nav
+document.querySelectorAll('.bottom-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.bottom-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    currentView = tab.dataset.view;
+    document.getElementById(currentView + 'View').classList.add('active');
+    render();
+  });
+});
+
+// Swipe navigation
+let touchStartX = 0;
+let touchEndX = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+document.addEventListener('touchend', e => {
+  touchEndX = e.changedTouches[0].screenX;
+  const diff = touchStartX - touchEndX;
+  if (Math.abs(diff) > 80 && currentView === 'daily') {
+    if (diff > 0) { currentDate.setDate(currentDate.getDate() + 1); render(); }
+    else { currentDate.setDate(currentDate.getDate() - 1); render(); }
+  }
+}, { passive: true });
+
+// Init
+currentDate = setToStartOfDay(new Date());
+render();
+</script>
+</body>
+</html>
